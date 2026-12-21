@@ -4,7 +4,10 @@ pipeline {
     stages {
         stage('Restore') { steps { sh 'dotnet restore' } }
         stage('Build')   { steps { sh 'dotnet build -c Release --no-restore' } }
-        stage('Test')    { steps { sh 'dotnet test -c Release --no-build' } }
+        stage('Test')    {
+            steps { sh 'dotnet test -c Release --no-build --logger junit --results-directory TestResults' }
+            post  { always { junit 'TestResults/*.xml' } }
+        }
         stage('Publish') { steps { sh 'dotnet publish DemoApi -c Release -o publish' } }
         stage('Deploy')  {
             steps {
