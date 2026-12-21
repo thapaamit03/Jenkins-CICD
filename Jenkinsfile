@@ -5,5 +5,12 @@ pipeline {
         stage('Build')   { steps { sh 'dotnet build -c Release --no-restore' } }
         stage('Test')    { steps { sh 'dotnet test -c Release --no-build' } }
         stage('Publish') { steps { sh 'dotnet publish DemoApi -c Release -o publish' } }
+        stage('Deploy')  {
+            steps {
+                sh 'docker build -t demoapi .'
+                sh 'docker rm -f demoapi || true'
+                sh 'docker run -d --name demoapi -p 8081:8080 demoapi'
+            }
+        }
     }
 }
