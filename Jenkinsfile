@@ -9,7 +9,7 @@ pipeline {
             steps {
                 sh 'docker build -t demoapi .'
                 sh 'docker rm -f demoapi || true'
-                sh 'docker run -d --name demoapi -p 8081:8080 demoapi'
+                sh 'docker run -d --name demoapi -p 5080:8080 demoapi'
             }
         }
     }
