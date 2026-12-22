@@ -14,7 +14,7 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-app.MapGet("/hello",()=> "hello from my CI/CD pipeline! keep learning keep developing");
+app.MapGet("/hello",()=> "hello from my CI/CD pipeline! keep learning keep developing.Today i am releasing new build");
 
 
 var summaries = new[]
