@@ -16,7 +16,7 @@ app.UseHttpsRedirection();
 
 app.MapGet("/hello",()=> "hello from my CI/CD pipeline! keep learning keep developing.Today i am releasing new build");
 
-
+app.MapGet("/healthcheck", ()=> Results.Ok("Service is running smoothly."));
 var summaries = new[]
 {
     "Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching"
