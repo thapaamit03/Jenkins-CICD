@@ -13,7 +13,9 @@ pipeline {
                 sh '''
                 PREV=$(docker inspect --format '{{.Config.Image}}' demoapi 2>/dev/null || true)
 
-                docker build -t demoapi:${BUILD_NUMBER} -t demoapi:latest .
+                mkdir -p certs
+cp /usr/local/share/ca-certificates/cloudflare-*.crt certs/
+docker build -t demoapi:${BUILD_NUMBER} -t demoapi:latest .
                 docker rm -f demoapi || true
                 docker run -d --name demoapi -p 5080:8080 demoapi:${BUILD_NUMBER}
 
@@ -38,3 +40,4 @@ pipeline {
         }
     }
 }
+

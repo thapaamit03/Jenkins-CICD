@@ -1,4 +1,6 @@
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+COPY certs/ /usr/local/share/ca-certificates/
+RUN update-ca-certificates
 WORKDIR /src
 COPY DemoApi/DemoApi.csproj DemoApi/
 RUN dotnet restore DemoApi/DemoApi.csproj
