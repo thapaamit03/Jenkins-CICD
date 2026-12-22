@@ -19,7 +19,7 @@ pipeline {
                 docker run -d --name demoapi -p 5080:8080 demoapi:${BUILD_NUMBER}
 
                 for i in $(seq 1 15); do
-                  if curl -fs http://localhost:5080/health > /dev/null; then
+                  if curl -fs http://localhost:5080/healthcheck > /dev/null; then
                     echo "Healthy: build ${BUILD_NUMBER} is live"
                     exit 0
                   fi
