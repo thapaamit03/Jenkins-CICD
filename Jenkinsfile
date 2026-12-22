@@ -11,9 +11,10 @@ pipeline {
         stage('Publish') { steps { sh 'dotnet publish DemoApi -c Release -o publish' } }
         stage('Deploy')  {
             steps {
-                sh 'docker build -t demoapi .'
+                sh 'docker build -t demoapi:${BUILD_NUMBER} -t demoapi:latest .'
                 sh 'docker rm -f demoapi || true'
-                sh 'docker run -d --name demoapi -p 5080:8080 demoapi'
+                sh 'docker run -d --name demoapi -p 5080:8080 demoapi:${BUILD_NUMBER}'
+                sh 'docker images demoapi --format "{{.Tag}}" | grep -E "^[0-9]+$" | sort -rn | tail -n +6 | xargs -r -I{} docker rmi demoapi:{} || true'
             }
         }
     }
