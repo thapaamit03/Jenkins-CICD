@@ -6,7 +6,6 @@ builder.Services.AddOpenApi();
 
 var app = builder.Build();
 
-var unused = 10;
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
