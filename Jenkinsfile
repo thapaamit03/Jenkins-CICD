@@ -9,6 +9,7 @@ pipeline {
             post  { always { junit 'TestResults/*.xml' } }
         }
         stage('Deploy') {
+       when branch 'main'}
             steps {
                 sh '''
                 PREV=$(docker inspect --format '{{.Config.Image}}' demoapi 2>/dev/null || true)
@@ -40,5 +41,6 @@ docker build -t demoapi:${BUILD_NUMBER} -t demoapi:latest .
         }
     }
 }
+
 
 
