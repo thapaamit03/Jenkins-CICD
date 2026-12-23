@@ -3,7 +3,7 @@ pipeline {
     triggers { pollSCM('H/2 * * * *') }
     stages {
         stage('Restore') { steps { sh 'dotnet restore' } }
-        stage('Build')   { steps { sh 'dotnet build -c Release --no-restore' } }
+        stage('Build')   { steps { sh 'dotnet build -c Release --no-restore --no-incremental -warnaserror' } }
         stage('Test')    {
             steps { sh 'dotnet test -c Release --no-build --logger junit --results-directory TestResults' }
             post  { always { junit 'TestResults/*.xml' } }
@@ -40,4 +40,5 @@ docker build -t demoapi:${BUILD_NUMBER} -t demoapi:latest .
         }
     }
 }
+
 
