@@ -3,22 +3,40 @@ pipeline {
     triggers { pollSCM('H/2 * * * *') }
     stages {
         stage('Restore') { steps { sh 'dotnet restore' } }
-        stage('Build')   { steps { sh 'dotnet build -c Release --no-restore --no-incremental -warnaserror' } }
-        stage('Test')    {
+
+        stage('Security: packages') {
+            steps {
+                sh '''
+                dotnet list package --vulnerable --include-transitive 2>&1 | tee vuln.txt
+                if grep -q "has the following vulnerable packages" vuln.txt; then
+                  echo "FAILED: vulnerable packages found"
+                  exit 1
+                fi
+                '''
+            }
+        }
+
+        stage('Build') {
+            steps { sh 'dotnet build -c Release --no-restore --no-incremental -warnaserror' }
+        }
+
+        stage('Test') {
             steps { sh 'dotnet test -c Release --no-build --logger junit --results-directory TestResults' }
             post  { always { junit 'TestResults/*.xml' } }
         }
+
         stage('Deploy') {
-       when {branch 'main'}
+            when { expression { env.BRANCH_NAME == null || env.BRANCH_NAME == 'main' } }
             steps {
                 sh '''
-                PREV=$(docker inspect --format '{{.Config.Image}}' demoapi 2>/dev/null || true)
+                PREV=$(docker inspect --format '{{.Config.Image}}' demoapp-api-1 2>/dev/null || true)
 
                 mkdir -p certs
-cp /usr/local/share/ca-certificates/cloudflare-*.crt certs/
-docker build -t demoapi:${BUILD_NUMBER} -t demoapi:latest .
+                cp /usr/local/share/ca-certificates/cloudflare-*.crt certs/
+
                 docker rm -f demoapi || true
-                docker run -d --name demoapi -p 5080:8080 demoapi:${BUILD_NUMBER}
+                TAG=${BUILD_NUMBER} docker compose -p demoapp up -d --build
+                docker tag demoapi:${BUILD_NUMBER} demoapi:latest
 
                 for i in $(seq 1 15); do
                   if curl -fs http://localhost:5080/healthcheck > /dev/null; then
@@ -29,10 +47,9 @@ docker build -t demoapi:${BUILD_NUMBER} -t demoapi:latest .
                 done
 
                 echo "Health check FAILED"
-                docker logs demoapi || true
-                docker rm -f demoapi
+                docker compose -p demoapp logs api || true
                 if [ -n "$PREV" ]; then
-                  docker run -d --name demoapi -p 5080:8080 "$PREV"
+                  TAG=${PREV#demoapi:} docker compose -p demoapp up -d --no-build
                   echo "Rolled back to $PREV"
                 fi
                 exit 1
@@ -41,6 +58,3 @@ docker build -t demoapi:${BUILD_NUMBER} -t demoapi:latest .
         }
     }
 }
-
-
-

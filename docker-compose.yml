@@ -1,0 +1,13 @@
+services:
+  api:
+    image: demoapi:${TAG:-latest}
+    build: .
+    ports:
+      - "5080:8080"
+    environment:
+      ConnectionStrings__Default: Data source=/data/todos.db
+    volumes:
+      - appdata:/data
+
+volumes:
+   appdata:

@@ -310,8 +310,6 @@ node_modules/
 *.dsp
 
 # Visual Studio 6 technical files
-*.ncb
-*.aps
 
 # Visual Studio LightSwitch build output
 **/*.HTMLClient/GeneratedArtifacts
@@ -406,14 +404,11 @@ FodyWeavers.xsd
 *.sln.iml
 .idea/
 
-##
 ## Visual studio for Mac
-##
 
 
 # globs
 Makefile.in
-*.userprefs
 *.usertasks
 config.make
 config.status
@@ -469,14 +464,10 @@ ehthumbs_vista.db
 $RECYCLE.BIN/
 
 # Windows Installer files
-*.cab
-*.msi
-*.msix
-*.msm
-*.msp
 
 # Windows shortcuts
 *.lnk
 
 # Vim temporary swap files
 *.swp
+certs/
