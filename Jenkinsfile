@@ -57,4 +57,16 @@ pipeline {
             }
         }
     }
+ post {
+	failure {
+            mail to: 'amithapamagar8@gmail.com',
+		subject: "Failed: ${env.JOB_NAME} #${env.BUILD_NUMBER}",
+	        body: "Build failed. Details: ${env.BUILD_URL}console"
+	    }
+	 fixed {
+	     mail to: 'amitthapamagar8@gmail.com',
+	         subject: "Back to normal: ${env.JOB_NAME} #${env.BUILD_NUMBER}",
+		 body: "The build is passing again: ${env.BUILD_URL}"
+	    }
+     }
 }
