@@ -1,4 +1,5 @@
 using DemoApi;
+using Prometheus;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -16,6 +17,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseHttpMetrics();
+app.MapMetrics();
 
 app.MapGet("/hello", () => "hello from my CI/CD pipeline! keep learning keep developing.Today i am releasing new build");
 
